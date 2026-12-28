@@ -282,6 +282,9 @@ func (f *TextFormatter) printColored(b *bytes.Buffer, entry *logrus.Entry, keys 
 	for _, k := range keys {
 		if k != "prefix" {
 			v := entry.Data[k]
+			if f.QuoteEmptyFields && v == "" {
+				v = f.QuoteCharacter + f.QuoteCharacter
+			}
 			fmt.Fprintf(b, " %s=%+v", levelColor(k), v)
 		}
 	}

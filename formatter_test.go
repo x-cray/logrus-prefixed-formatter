@@ -43,6 +43,29 @@ var _ = Describe("Formatter", func() {
 			log.Debug("test")
 			Ω(output.GetValue()).Should(Equal("DEBUG test\n"))
 		})
+		It("should quote empty fields when requested", func() {
+			formatter.DisableTimestamp = true
+			formatter.ForceFormatting = true
+			formatter.QuoteEmptyFields = true
+			log.WithFields(logrus.Fields{"prefix": "main", "empty": "", "number": 0, "text": "a b"}).Debug("test")
+			Ω(output.GetValue()).Should(Equal("DEBUG main: test empty=\"\" number=0 text=a b\n"))
+		})
+
+		It("should use the configured quote character for empty fields", func() {
+			formatter.DisableTimestamp = true
+			formatter.ForceFormatting = true
+			formatter.QuoteEmptyFields = true
+			formatter.QuoteCharacter = "'"
+			log.WithField("empty", "").Debug("test")
+			Ω(output.GetValue()).Should(Equal("DEBUG test empty=''\n"))
+		})
+
+		It("should leave empty fields unquoted by default", func() {
+			formatter.DisableTimestamp = true
+			formatter.ForceFormatting = true
+			log.WithField("empty", "").Debug("test")
+			Ω(output.GetValue()).Should(Equal("DEBUG test empty=\n"))
+		})
 	})
 
 	Describe("Theming support", func() {
